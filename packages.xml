@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage>
+  <title>软件包列表 - Debian 中文软件仓库</title>
+  <brand>Debian 中文软件仓库</brand>
+  <description>Debian 中文社区软件仓库的软件包列表：查看各发行套件的版本与上游当前版本。</description>
+  <og-url>https://repo.debiancn.org/packages.html</og-url>
+
+  <link href="./css/index.css" rel="stylesheet" />
+  <link href="./css/repo.css" rel="stylesheet" />
+  <link href="./css/github-corner.css" rel="stylesheet" />
+
+  <header>
+    <a href="https://github.com/debiancn/repo" class="github-corner hidden-xs-down" aria-label="View source on Github">
+      <svg width="80" height="80" viewBox="0 0 250 250" style="fill:currentColor; border: 0"
+           aria-hidden="true">
+        <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z" />
+        <path
+          d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2"
+          style="fill:var(--surface); transform-origin: 130px 106px;" class="octo-arm" />
+        <path
+          d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z"
+          style="fill:var(--surface)" class="octo-body" />
+      </svg>
+    </a>
+  </header>
+
+  <navbar>
+    <li>
+      <a href="//www.debiancn.org/">首页</a>
+    </li>
+    <li>
+      <a href="//forums.debiancn.org/">论坛</a>
+    </li>
+    <li>
+      <a href="//irc.debiancn.org/">聊天室</a>
+    </li>
+    <li>
+      <a href="//telegram.debiancn.org/">Telegram</a>
+    </li>
+    <li class="active">
+      <a href="/">软件源</a>
+    </li>
+    <form class="search-form" role="search" action="">
+      <label class="visually-hidden" for="search">搜索软件包</label>
+      <input type="search" name="search" id="search" placeholder="搜索软件包" autocomplete="off"
+             role="combobox" aria-expanded="false" aria-controls="search-results"
+             aria-autocomplete="list" aria-label="搜索软件包" />
+      <input type="submit" id="search-submit" value="搜索" />
+      <ul class="search-results" id="search-results" role="listbox" aria-label="软件包搜索结果" hidden="hidden" />
+    </form>
+    <li align="right" class="hidden-md-up">
+      <a href="https://github.com/debiancn/repo">GitHub 仓库</a>
+    </li>
+    <li align="right">
+      <a href="//www.debiancn.org/#donate">捐助我们</a>
+    </li>
+  </navbar>
+
+  <script src="./js/repo.js" defer="defer" />
+  <script src="./js/packages.js" defer="defer" />
+
+  <body>
+    <div class="layout-grid package-layout">
+      <div class="layout-main">
+        <section class="card package-index" aria-labelledby="package-title"
+                 data-info-base="/info/"
+                 data-upstream="https://debiancn.org/packages-upstream.json">
+          <div class="card-header">
+            <h1 class="section-title" id="package-title">软件包列表</h1>
+            <span class="card-actions" id="package-count" aria-live="polite">读取中…</span>
+          </div>
+
+          <p class="package-intro">这里列出社区源中所有二进制软件包，并显示它们在各个发行套件中的版本，以及上游项目当前发布的版本。点击包名可以查看包目录，或<a href="/">返回文件列表</a>。</p>
+
+          <div class="package-toolbar">
+            <label class="package-filter-label" for="package-filter">筛选</label>
+            <input type="search" id="package-filter" placeholder="输入包名或描述…" autocomplete="off" />
+            <label class="package-debug-label" for="package-show-debug">
+              <input type="checkbox" id="package-show-debug" checked="checked" />
+              显示调试符号包
+            </label>
+          </div>
+
+          <div class="package-table-wrap">
+            <table class="package-table" aria-describedby="package-note">
+              <thead id="package-thead"></thead>
+              <tbody id="package-tbody">
+                <tr>
+                  <td class="package-status" colspan="5">正在读取仓库索引…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <noscript>
+            <p class="package-error">此列表需要 JavaScript 才能读取仓库索引。也可以直接查看 <a href="/dists/">/dists/</a> 下的 <code>Packages</code> 文件。</p>
+          </noscript>
+
+          <div class="package-note" id="package-note">
+            <p>版本数据来自仓库的 <code>Packages</code> 索引（<a href="/info/">/info/</a>），与 <a href="/dists/">/dists/</a> 中的 <code>Release</code> 文件对应，索引由 custodian 定时生成。</p>
+            <p>本页列出二进制软件包；源码包可在各套件的 <code>/dists/&lt;suite&gt;/main/source/Sources</code> 中查看。</p>
+            <p>名称为 <code>-dbgsym</code> 或 <code>-dbg</code> 的是调试符号包，属于对应软件的附加产物。</p>
+            <p>上游版本为各项目当前发布版本，数据更新于 <time id="package-updated">—</time>。<span id="package-upstream-note">由社区维护，实际以项目官方发布为准。</span></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="card disc">
+        <h2 class="section-title">关于软件仓库</h2>
+        <p>Debian 中文社区软件仓库是由 Debian 中文社区维护的软件仓库，主要收录了一些 Debian 官方软件仓库中由于种种原因并未收录的软件包，可以作为对 Debian 官方软件仓库的一个补充。</p>
+        <p>目前仓库大部分软件主要提供对 amd64 架构的支持，另外有部分软件提供对 i386 架构的支持，并提供软件源码包。其他信息详见 Debian 中文社区 GitHub 仓库。</p>
+      </section>
+    </div>
+  </body>
+</webpage>

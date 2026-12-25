@@ -70,7 +70,16 @@
         <div class="header-inner">
           <a class="brand" href="/">
             <img class="brand-logo" src="{$static-root}/images/debian-logo.svg" alt="Debian 中文社区" width="34" height="42" decoding="async" />
-            <span class="brand-name"><xsl:value-of select="title" /></span>
+            <span class="brand-name">
+              <xsl:choose>
+                <xsl:when test="brand">
+                  <xsl:value-of select="brand" />
+                </xsl:when>
+                <xsl:otherwise>
+                  <xsl:value-of select="title" />
+                </xsl:otherwise>
+              </xsl:choose>
+            </span>
           </a>
 
           <div class="header-actions">

@@ -13,7 +13,7 @@ endif
 
 
 .PHONY: all
-all: index.html repo.html privacy-terms.html
+all: index.html repo.html packages.html privacy-terms.html
 
 
 index.html: templates/index.xsl Makefile templates/framework.xsl index.xml rss/news.xml rss/dsa.xml rss/news-forums.xml
@@ -22,10 +22,17 @@ index.html: templates/index.xsl Makefile templates/framework.xsl index.xml rss/n
 repo.html: templates/framework.xsl Makefile repo.xml
 	$(XSLTPROC) -o $@ $< repo.xml
 
+packages.html: templates/framework.xsl Makefile packages.xml
+	$(XSLTPROC) -o $@ $< packages.xml
+
 privacy-terms.html: templates/framework.xsl Makefile privacy-terms.xml
 	$(XSLTPROC) -o $@ $< privacy-terms.xml
 
-repo-header.html repo-footer.html: repo.html
+.PHONY: update-upstream
+update-upstream:
+	python3 scripts/update-upstream.py
+
+repo-header.html repo-footer.html: repo.html packages.html
 	awk 'BEGIN {RS="split-here"; ORS=""} {print > sprintf("repo-%02d", NR)}' $<
 	$(MV) repo-01 repo-header.html
 	$(MV) repo-02 repo-footer.html

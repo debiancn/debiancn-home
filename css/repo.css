@@ -223,7 +223,228 @@ a[href$=".json"] .file-icon {
 }
 
 /* --------------------------------------------------------------------------
-   3. 侧栏
+   3. 软件包列表
+   -------------------------------------------------------------------------- */
+
+.package-index .card-actions {
+  display: block;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.package-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.package-layout .layout-main > .card {
+  min-width: 0;
+}
+
+.package-intro {
+  max-width: 80ch;
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: .9rem;
+  line-height: 1.7;
+}
+
+.package-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
+  margin-bottom: .9rem;
+}
+
+.package-filter-label,
+.package-debug-label {
+  color: var(--text-muted);
+  font-size: .85rem;
+}
+
+.package-debug-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.package-debug-label input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--primary);
+}
+
+#package-filter {
+  flex: 1 1 11rem;
+  min-width: 0;
+  max-width: 18rem;
+  height: 2.1rem;
+  padding: 0 .65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: .85rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+#package-filter::placeholder {
+  color: var(--text-muted);
+}
+
+#package-filter:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.package-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.package-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+}
+
+.package-table th,
+.package-table td {
+  padding: .6rem .65rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.package-table thead th {
+  color: var(--text-muted);
+  background: var(--surface-2);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+.package-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.package-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.package-table tbody tr[hidden] {
+  display: none;
+}
+
+.package-name-cell {
+  min-width: 11rem;
+}
+
+.package-name {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+a.package-name:hover {
+  color: var(--primary);
+}
+
+.package-badge {
+  display: inline-block;
+  margin-left: .4rem;
+  padding: .05rem .4rem;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--primary);
+  font-size: .65rem;
+  vertical-align: middle;
+}
+
+.package-description {
+  display: -webkit-box;
+  margin-top: .25rem;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: .78rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.package-version-cell,
+.package-upstream-cell {
+  white-space: nowrap;
+}
+
+.package-version,
+.package-upstream {
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.package-version {
+  display: block;
+}
+
+.package-upstream {
+  display: inline;
+}
+
+.package-version:not(:first-child) {
+  color: var(--text-muted);
+}
+
+.package-upstream-cell a::after {
+  content: "↗";
+  margin-left: .25em;
+  color: var(--text-muted);
+  font-size: .8em;
+}
+
+.package-missing {
+  color: var(--text-muted);
+}
+
+.package-status,
+.package-error {
+  padding: 1rem .65rem;
+  color: var(--text-muted);
+  font-size: .85rem;
+  line-height: 1.7;
+}
+
+.package-error {
+  color: var(--text);
+}
+
+.package-note {
+  margin-top: 1rem;
+  padding-top: .9rem;
+  border-top: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-size: .78rem;
+  line-height: 1.7;
+}
+
+.package-note p + p {
+  margin-top: .35rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. 侧栏
    -------------------------------------------------------------------------- */
 
 .file-index .card-actions {
@@ -245,7 +466,7 @@ a[href$=".json"] .file-icon {
 }
 
 /* --------------------------------------------------------------------------
-   4. 说明
+   5. 说明
    -------------------------------------------------------------------------- */
 
 .disc {
@@ -264,7 +485,7 @@ a[href$=".json"] .file-icon {
 }
 
 /* --------------------------------------------------------------------------
-   5. 响应式
+   6. 响应式
    -------------------------------------------------------------------------- */
 
 @media (max-width: 768px) {
