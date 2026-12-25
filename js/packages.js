@@ -1,6 +1,6 @@
 /* ==========================================================================
    Debian 中文软件仓库 — packages.js
-   读取 /info/*.json 与上游版本表，生成独立的软件包列表页面
+   读取 /info/*.json 与上游版本表，渲染软件包列表
    ========================================================================== */
 (function () {
   'use strict';
@@ -9,6 +9,9 @@
 
   var root = document.querySelector('.package-index');
   if (!root) return;
+
+  document.body.classList.add('package-page');
+  applyPageMetadata();
 
   var INFO_BASE = root.getAttribute('data-info-base') || '/info/';
   var UPSTREAM_URL = root.getAttribute('data-upstream') || '/.theme/packages-upstream.json';
@@ -415,6 +418,29 @@
     if (upstreamNoteEl && state.upstreamNote) {
       upstreamNoteEl.textContent = state.upstreamNote;
     }
+  }
+
+  function applyPageMetadata() {
+    var pageUrl = 'https://repo.debiancn.org/packages.html';
+    var pageTitle = '软件包列表 - Debian 中文软件仓库';
+    var description = 'Debian 中文社区软件仓库的软件包列表：查看各发行套件的版本与上游当前版本。';
+
+    document.title = pageTitle;
+    setMeta('name', 'description', description);
+    setMeta('property', 'og:title', pageTitle);
+    setMeta('property', 'og:description', description);
+    setMeta('property', 'og:url', pageUrl);
+
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', pageUrl);
+
+    var host = root.closest ? root.closest('.file-index') : null;
+    if (host) host.setAttribute('aria-labelledby', 'package-title');
+  }
+
+  function setMeta(attribute, value, content) {
+    var node = document.querySelector('meta[' + attribute + '="' + value + '"]');
+    if (node) node.setAttribute('content', content);
   }
 
   function renderError(error) {

@@ -19,11 +19,12 @@ Debian 中文社区（<https://www.debiancn.org/>）的首页源码。页面通�
 .
 ├── index.xml            # 首页内容
 ├── repo.xml             # 软件源页面内容
-├── packages.xml         # 软件包列表页面内容
+├── packages.xml         # 软件包列表页面片段内容
 ├── packages-upstream.json # 上游当前版本表（由社区维护）
 ├── privacy-terms.xml    # 隐私政策与服务条款
 ├── templates/
 │   ├── framework.xsl    # 页面框架（head / 页头 / 导航 / 页脚）
+│   ├── packages.xsl     # 软件包列表片段输出（被 repo 框架包裹）
 │   └── index.xsl        # 首页 RSS 渲染
 ├── scripts/
 │   └── update-upstream.py # 从 Arch / AUR / GitHub 更新上游版本表
@@ -87,7 +88,7 @@ python3 -m http.server 8000
 
 ## 软件包列表页
 
-软件源页“常用链接”中的“软件包列表”指向独立的 `packages.html`。页面会读取：
+软件源页“常用链接”中的“软件包列表”指向独立的 `packages.html`。页面本身只输出内容片段，由仓库服务器用与自动索引页面相同的 `repo-header.html` / `repo-footer.html` 包裹，因此 head、页头和页脚与 repo 页保持一致。页面会读取：
 
 - `/info/codename.json`：发现当前存在的发行套件；
 - `/info/<codename>.json`：读取每个套件的 `Packages` 数据，得到包名、版本、架构和描述；
@@ -95,6 +96,8 @@ python3 -m http.server 8000
 - `/.theme/packages-upstream.json`：上者不可用时的本地回退。
 
 页面按包名合并数据，显示 `bullseye`、`bookworm`、`trixie` 等套件的版本（同一套件存在多个版本时会全部列出），以及上游当前版本。它还会显示 `-dbgsym`/`-dbg` 调试符号包，可以通过复选框隐藏；筛选框可以按包名、描述或主页过滤。
+
+片段内的样式会隐藏包裹层的“文件列表”标题和右侧栏，只保留单栏的软件包列表；`packages.js` 还会把浏览器标题、canonical 和描述改为软件包列表页。独立预览页由 `repo-header.html` + `packages.html` + `repo-footer.html` 拼装。
 
 上游版本表的源文件是 `packages-upstream.json`，格式如下：
 
@@ -124,7 +127,7 @@ make update-upstream
 make STATIC_ROOT=/.theme packages.html
 ```
 
-构建出的 `packages.html` 使用 `/.theme/css`、`/.theme/js` 等资源。如果页面要直接通过 `/packages.html` 访问，需要把它复制到 aptly 的公共根目录（与 `info/` 同级）；`.theme` 中的 `packages-upstream.json` 作为本地回退仍可用。若只放在 `.theme` 内，则链接应改为 `/.theme/packages.html`。
+构建出的 `packages.html` 是片段，由服务器包裹后使用；`repo-header.html` / `repo-footer.html` 目标也依赖它。如果页面要直接通过 `/packages.html` 访问，需要把它复制到 aptly 的公共根目录（与 `info/` 同级）；`.theme` 中的 `packages-upstream.json` 作为本地回退仍可用。若只放在 `.theme` 内，则链接应改为 `/.theme/packages.html`。
 
 ## 主题
 

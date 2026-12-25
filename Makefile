@@ -22,8 +22,8 @@ index.html: templates/index.xsl Makefile templates/framework.xsl index.xml rss/n
 repo.html: templates/framework.xsl Makefile repo.xml
 	$(XSLTPROC) -o $@ $< repo.xml
 
-packages.html: templates/framework.xsl Makefile packages.xml
-	$(XSLTPROC) -o $@ $< packages.xml
+packages.html: templates/packages.xsl templates/framework.xsl Makefile packages.xml
+	$(XSLTPROC) -o $@ templates/packages.xsl packages.xml
 
 privacy-terms.html: templates/framework.xsl Makefile privacy-terms.xml
 	$(XSLTPROC) -o $@ $< privacy-terms.xml
