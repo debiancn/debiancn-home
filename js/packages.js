@@ -26,7 +26,6 @@
   var debugToggle = document.getElementById('package-show-debug');
   var countEl = document.getElementById('package-count');
   var updatedEl = document.getElementById('package-updated');
-  var upstreamNoteEl = document.getElementById('package-upstream-note');
   var downloadsUpdatedEl = document.getElementById('package-downloads-updated');
 
   var state = {
@@ -35,7 +34,6 @@
     packages: [],
     upstream: {},
     upstreamDate: null,
-    upstreamNote: '',
     downloads: {},
     downloadsAvailable: false,
     downloadsGenerated: null,
@@ -57,7 +55,6 @@
         state.releaseDates = codenames || {};
         state.upstream = upstream.packages || {};
         state.upstreamDate = upstream.updated || null;
-        state.upstreamNote = upstream.note || '';
         state.downloads = downloads.packages || {};
         state.downloadsAvailable = downloads.available;
         state.downloadsGenerated = downloads.generated || null;
@@ -531,10 +528,6 @@
     if (!updatedEl) return;
     updatedEl.textContent = state.upstreamDate || '—';
     if (state.upstreamDate) updatedEl.dateTime = state.upstreamDate;
-    if (state.upstreamNote) updatedEl.title = state.upstreamNote;
-    if (upstreamNoteEl && state.upstreamNote) {
-      upstreamNoteEl.textContent = state.upstreamNote;
-    }
   }
 
   function renderDownloadsDate() {

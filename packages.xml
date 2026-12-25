@@ -42,12 +42,7 @@
     </noscript>
 
     <div class="package-note" id="package-note">
-      <p>版本数据来自仓库的 <code>Packages</code> 索引（<a href="/info/">/info/</a>），与 <a href="/dists/">/dists/</a> 中的 <code>Release</code> 文件对应，索引由 custodian 定时生成。</p>
-      <p>本页列出二进制软件包；源码包可在各套件的 <code>/dists/&lt;suite&gt;/main/source/Sources</code> 中查看。</p>
-      <p>名称为 <code>-dbgsym</code> 或 <code>-dbg</code> 的是调试符号包，属于对应软件的附加产物。</p>
-      <p>上游版本为各项目当前发布版本，数据更新于 <time id="package-updated">—</time>。<span id="package-upstream-note">由社区维护，实际以项目官方发布为准。</span></p>
-      <p><span class="package-latest-yes" aria-hidden="true">✔</span> 表示仓库最高版本不低于上游当前版本；<span class="package-latest-no" aria-hidden="true">✘</span> 表示上游有更新。</p>
-      <p>下载量来自仓库的 <code>info/downloads.json</code>：只统计源站 nginx 日志中由 APT 客户端完成的软件包下载，不包含浏览器、爬虫、手动下载以及镜像站流量；数据自开始统计起累计，更新于 <time id="package-downloads-updated">—</time>。</p>
+      <p>上游版本数据更新于 <time id="package-updated">—</time>，下载数据统计更新于 <time id="package-downloads-updated">—</time>。</p>
     </div>
   </div>
 
