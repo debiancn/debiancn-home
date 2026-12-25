@@ -380,6 +380,26 @@ a.package-name:hover {
   white-space: nowrap;
 }
 
+.package-latest-cell,
+.package-latest-head {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.package-latest {
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.package-latest-yes {
+  color: #2da44e;
+}
+
+.package-latest-no {
+  color: #cf222e;
+}
+
 .package-version,
 .package-upstream {
   font-family: var(--font-mono);

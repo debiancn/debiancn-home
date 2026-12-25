@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var KNOWN_SUITES = ['bullseye', 'bookworm', 'trixie'];
+  var KNOWN_SUITES = ['bookworm', 'trixie'];
 
   var root = document.querySelector('.package-index');
   if (!root) return;
@@ -26,11 +26,6 @@
   var countEl = document.getElementById('package-count');
   var updatedEl = document.getElementById('package-updated');
   var upstreamNoteEl = document.getElementById('package-upstream-note');
-
-  var versionCollator = new Intl.Collator('en', {
-    numeric: true,
-    sensitivity: 'variant'
-  });
 
   var state = {
     suites: [],
@@ -198,7 +193,9 @@
     });
 
     state.packages = names.map(function (name) {
-      return packages[name];
+      var item = packages[name];
+      item.latestVersion = highestVersion(item);
+      return item;
     });
   }
 
@@ -233,6 +230,12 @@
     upstreamHead.textContent = '上游当前版本';
     row.appendChild(upstreamHead);
 
+    var latestHead = document.createElement('th');
+    latestHead.scope = 'col';
+    latestHead.className = 'package-latest-head';
+    latestHead.textContent = '最新';
+    row.appendChild(latestHead);
+
     thead.appendChild(row);
   }
 
@@ -257,7 +260,13 @@
         row.appendChild(renderVersionCell(pkg, state.suites[s]));
       }
 
-      row.appendChild(renderUpstreamCell(pkg));
+      var upstreamVersion = state.upstream[pkg.name];
+      if (!upstreamVersion && pkg.debug) {
+        upstreamVersion = state.upstream[baseName(pkg.name)];
+      }
+
+      row.appendChild(renderUpstreamCell(pkg, upstreamVersion));
+      row.appendChild(renderLatestCell(pkg, upstreamVersion));
 
       fragment.appendChild(row);
       state.rows.push(row);
@@ -311,7 +320,7 @@
     }
 
     versions.sort(function (a, b) {
-      return versionCollator.compare(b, a);
+      return compareVersions(b, a);
     });
 
     for (var i = 0; i < versions.length; i++) {
@@ -334,14 +343,9 @@
     return cell;
   }
 
-  function renderUpstreamCell(pkg) {
+  function renderUpstreamCell(pkg, version) {
     var cell = document.createElement('td');
     cell.className = 'package-upstream-cell';
-
-    var version = state.upstream[pkg.name];
-    if (!version && pkg.debug) {
-      version = state.upstream[baseName(pkg.name)];
-    }
 
     if (!version) {
       var missing = document.createElement('span');
@@ -368,6 +372,41 @@
     }
 
     cell.setAttribute('aria-label', '上游当前版本：' + version);
+    return cell;
+  }
+
+  function renderLatestCell(pkg, upstreamVersion) {
+    var cell = document.createElement('td');
+    cell.className = 'package-latest-cell';
+
+    if (!upstreamVersion) {
+      var missing = document.createElement('span');
+      missing.className = 'package-missing';
+      missing.textContent = '—';
+      cell.appendChild(missing);
+      return cell;
+    }
+
+    var latest = isLatestVersion(pkg.latestVersion, upstreamVersion);
+    if (latest === null) {
+      var unknown = document.createElement('span');
+      unknown.className = 'package-missing';
+      unknown.textContent = '—';
+      cell.appendChild(unknown);
+      return cell;
+    }
+
+    var status = document.createElement('span');
+    status.className = 'package-latest ' +
+      (latest ? 'package-latest-yes' : 'package-latest-no');
+    status.textContent = latest ? '✔' : '✘';
+    status.title = latest
+      ? '已是最新'
+      : '上游有更新（仓库最高版本 ' + pkg.latestVersion +
+        '，上游当前版本 ' + upstreamVersion + '）';
+    status.setAttribute('aria-label', latest ? '已是最新' : '上游有更新');
+    cell.appendChild(status);
+    cell.title = status.title;
     return cell;
   }
 
@@ -449,7 +488,7 @@
     var row = document.createElement('tr');
     var cell = document.createElement('td');
     cell.className = 'package-error';
-    cell.colSpan = (state.suites.length || 3) + 2;
+    cell.colSpan = (state.suites.length || 2) + 3;
     cell.textContent = '读取软件包索引失败，请稍后重试。';
 
     var link = document.createElement('a');
@@ -477,6 +516,152 @@
 
   function isDebugPackage(name) {
     return /-(dbgsym|dbg)$/.test(name);
+  }
+
+  function highestVersion(pkg) {
+    var latest = null;
+    for (var suite in pkg.versions) {
+      if (!Object.prototype.hasOwnProperty.call(pkg.versions, suite)) continue;
+      var versions = Object.keys(pkg.versions[suite]);
+      for (var i = 0; i < versions.length; i++) {
+        if (!latest || compareVersions(versions[i], latest) > 0) {
+          latest = versions[i];
+        }
+      }
+    }
+    return latest;
+  }
+
+  function isLatestVersion(repoVersion, upstreamVersion) {
+    if (!repoVersion || !upstreamVersion) return null;
+    if (repoVersion === upstreamVersion) return true;
+
+    var separators = ['-', '+', '~', '.'];
+    var repoNoEpoch = stripEpoch(repoVersion);
+    for (var i = 0; i < separators.length; i++) {
+      if (repoNoEpoch.indexOf(upstreamVersion + separators[i]) === 0 &&
+          compareVersions(repoVersion, upstreamVersion) >= 0) {
+        return true;
+      }
+    }
+
+    return compareVersions(stripDebianRevision(repoVersion), upstreamVersion) === 0;
+  }
+
+  function stripEpoch(version) {
+    var value = String(version);
+    var colon = value.indexOf(':');
+    if (colon > 0 && /^\d+$/.test(value.slice(0, colon))) {
+      return value.slice(colon + 1);
+    }
+    return value;
+  }
+
+  function stripDebianRevision(version) {
+    var value = stripEpoch(version);
+    var hyphen = value.lastIndexOf('-');
+    if (hyphen >= 0) value = value.slice(0, hyphen);
+    return value;
+  }
+
+  function compareVersions(a, b) {
+    var left = splitVersion(a);
+    var right = splitVersion(b);
+
+    if (left.epoch !== right.epoch) {
+      return left.epoch < right.epoch ? -1 : 1;
+    }
+
+    var upstream = compareVersionPart(left.upstream, right.upstream);
+    if (upstream !== 0) return upstream;
+    return compareVersionPart(left.revision, right.revision);
+  }
+
+  function splitVersion(version) {
+    var value = String(version);
+    var epoch = 0;
+    var colon = value.indexOf(':');
+    if (colon > 0 && /^\d+$/.test(value.slice(0, colon))) {
+      epoch = parseInt(value.slice(0, colon), 10);
+      value = value.slice(colon + 1);
+    }
+
+    var hyphen = value.lastIndexOf('-');
+    var upstream = value;
+    var revision = '';
+    if (hyphen >= 0) {
+      upstream = value.slice(0, hyphen);
+      revision = value.slice(hyphen + 1);
+    }
+
+    return { epoch: epoch, upstream: upstream, revision: revision };
+  }
+
+  function compareVersionPart(a, b) {
+    var i = 0;
+    var j = 0;
+
+    while (i < a.length || j < b.length) {
+      var aNon = '';
+      var bNon = '';
+      while (i < a.length && !isDigit(a.charAt(i))) {
+        aNon += a.charAt(i);
+        i++;
+      }
+      while (j < b.length && !isDigit(b.charAt(j))) {
+        bNon += b.charAt(j);
+        j++;
+      }
+
+      var nonDigit = compareNonDigit(aNon, bNon);
+      if (nonDigit !== 0) return nonDigit;
+
+      var aNum = '';
+      var bNum = '';
+      while (i < a.length && isDigit(a.charAt(i))) {
+        aNum += a.charAt(i);
+        i++;
+      }
+      while (j < b.length && isDigit(b.charAt(j))) {
+        bNum += b.charAt(j);
+        j++;
+      }
+      aNum = aNum.replace(/^0+/, '') || '0';
+      bNum = bNum.replace(/^0+/, '') || '0';
+
+      if (aNum.length !== bNum.length) {
+        return aNum.length < bNum.length ? -1 : 1;
+      }
+      if (aNum !== bNum) return aNum < bNum ? -1 : 1;
+    }
+
+    return 0;
+  }
+
+  function compareNonDigit(a, b) {
+    var length = Math.max(a.length, b.length);
+    for (var i = 0; i < length; i++) {
+      var aChar = i < a.length ? a.charAt(i) : '';
+      var bChar = i < b.length ? b.charAt(i) : '';
+      if (aChar === bChar) continue;
+
+      var aOrder = charOrder(aChar);
+      var bOrder = charOrder(bChar);
+      if (aOrder !== bOrder) return aOrder < bOrder ? -1 : 1;
+      return aChar < bChar ? -1 : 1;
+    }
+    return 0;
+  }
+
+  function charOrder(character) {
+    if (character === '') return 0;
+    if (character === '~') return -1;
+    if (/[A-Za-z]/.test(character)) return character.charCodeAt(0);
+    return character.charCodeAt(0) + 256;
+  }
+
+  function isDigit(character) {
+    return character >= '0' && character <= '9';
   }
 
   function baseName(name) {

@@ -74,17 +74,11 @@ python3 -m http.server 8000
 
 ## 软件包搜索
 
-软件源页导航栏的搜索框会按包名搜索社区仓库中的全部软件包。数据来自站点上已经存在的 JSON 索引：
+软件源页导航栏的搜索框会按包名搜索社区仓库中的全部软件包。前端先读取 `/info/codename.json`，再加载其中列出的每个 `/info/<codename>.json`，因此仓库里有几个套件搜索就覆盖几个套件。
 
-```
-/info/trixie.json
-/info/bookworm.json
-/info/bullseye.json
-```
+这些文件由仓库服务器上的 `custodian` 定时生成（结构为 `{"main": {"amd64": [...]}}`）。前端首次搜索时才加载，按包名去重后只保留“包名 → 目录”，并缓存到 `localStorage`（键名 `debiancn-repo-search-v2`，有效期 12 小时）。搜索结果选中后跳转到 `pool/main/...` 下对应的包目录，`-dbgsym`/`-dbg` 调试包会被隐藏。
 
-这些文件由仓库服务器上的 `custodian` 定时生成（结构为 `{"main": {"amd64": [...]}}`）。前端首次搜索时才加载，按包名去重后只保留“包名 → 目录”，并缓存到 `localStorage`（键名 `debiancn-repo-search-v1`，有效期 12 小时）。搜索结果选中后跳转到 `pool/main/...` 下对应的包目录，`-dbgsym`/`-dbg` 调试包会被隐藏。
-
-新增发行版代号时，需要同步更新 `js/repo.js` 顶部的 `INDEX_URLS`。站点外的本地预览没有 `/info/*.json`，搜索会提示“全仓库搜索暂不可用”。
+站点外的本地预览没有 `/info/*.json`，搜索会提示“全仓库搜索暂不可用”。
 
 ## 软件包列表页
 
@@ -95,7 +89,7 @@ python3 -m http.server 8000
 - `https://debiancn.org/packages-upstream.json`：由每日 GitHub Action 发布的上游当前版本表；
 - `/.theme/packages-upstream.json`：上者不可用时的本地回退。
 
-页面按包名合并数据，显示 `bullseye`、`bookworm`、`trixie` 等套件的版本（同一套件存在多个版本时会全部列出），以及上游当前版本。它还会显示 `-dbgsym`/`-dbg` 调试符号包，可以通过复选框隐藏；筛选框可以按包名、描述或主页过滤。
+页面按包名合并数据，显示 `/info/codename.json` 中实际存在的套件的版本（同一套件存在多个版本时会全部列出），以及上游当前版本和“最新”状态。`✔` 表示仓库最高版本不低于上游当前版本，`✘` 表示上游有更新。它还会显示 `-dbgsym`/`-dbg` 调试符号包，可以通过复选框隐藏；筛选框可以按包名、描述或主页过滤。
 
 片段内的样式会隐藏包裹层的“文件列表”标题和右侧栏，只保留单栏的软件包列表；`packages.js` 还会把浏览器标题、canonical 和描述改为软件包列表页。独立预览页由 `repo-header.html` + `packages.html` + `repo-footer.html` 拼装。
 

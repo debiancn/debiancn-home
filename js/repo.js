@@ -10,12 +10,8 @@
      全仓库软件包搜索
      ------------------------------------------------------------------------ */
 
-  var INDEX_URLS = [
-    '/info/trixie.json',
-    '/info/bookworm.json',
-    '/info/bullseye.json'
-  ];
-  var CACHE_KEY = 'debiancn-repo-search-v1';
+  var INFO_BASE = '/info/';
+  var CACHE_KEY = 'debiancn-repo-search-v2';
   var CACHE_TTL = 12 * 60 * 60 * 1000; // 12 小时
   var MAX_RESULTS = 20;
 
@@ -135,7 +131,14 @@
       }
 
       loading = true;
-      Promise.all(INDEX_URLS.map(fetchJSON))
+      fetchJSON(INFO_BASE + 'codename.json')
+        .then(function (codenames) {
+          var suites = Object.keys(codenames || {});
+          if (!suites.length) throw new Error('no suites');
+          return Promise.all(suites.map(function (suite) {
+            return fetchJSON(INFO_BASE + suite + '.json');
+          }));
+        })
         .then(function (documents) {
           items = buildIndex(documents);
           writeCache(items);
