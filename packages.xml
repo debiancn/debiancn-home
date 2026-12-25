@@ -8,13 +8,14 @@
   </style>
 
   <div class="package-index" data-info-base="/info/"
-       data-upstream="https://debiancn.org/packages-upstream.json">
+       data-upstream="https://debiancn.org/packages-upstream.json"
+       data-downloads="/info/downloads.json">
     <div class="card-header">
       <h1 class="section-title" id="package-title">软件包列表</h1>
       <span class="card-actions" id="package-count" aria-live="polite">读取中…</span>
     </div>
 
-    <p class="package-intro">这里列出社区源中所有二进制软件包，并显示它们在各个发行套件中的版本，以及上游项目当前发布的版本。点击包名可以查看包目录，或<a href="/">返回文件列表</a>。</p>
+    <p class="package-intro">这里列出社区源中所有二进制软件包，并显示它们在各个发行套件中的版本、上游项目当前发布的版本和 APT 下载量。点击包名可以查看包目录，或<a href="/">返回文件列表</a>。</p>
 
     <div class="package-toolbar">
       <label class="package-filter-label" for="package-filter">筛选</label>
@@ -30,7 +31,7 @@
         <thead id="package-thead"></thead>
         <tbody id="package-tbody">
           <tr>
-            <td class="package-status" colspan="5">正在读取仓库索引…</td>
+            <td class="package-status" colspan="6">正在读取仓库索引…</td>
           </tr>
         </tbody>
       </table>
@@ -46,6 +47,7 @@
       <p>名称为 <code>-dbgsym</code> 或 <code>-dbg</code> 的是调试符号包，属于对应软件的附加产物。</p>
       <p>上游版本为各项目当前发布版本，数据更新于 <time id="package-updated">—</time>。<span id="package-upstream-note">由社区维护，实际以项目官方发布为准。</span></p>
       <p><span class="package-latest-yes" aria-hidden="true">✔</span> 表示仓库最高版本不低于上游当前版本；<span class="package-latest-no" aria-hidden="true">✘</span> 表示上游有更新。</p>
+      <p>下载量来自仓库的 <code>info/downloads.json</code>：只统计源站 nginx 日志中由 APT 客户端完成的软件包下载，不包含浏览器、爬虫、手动下载以及镜像站流量；数据自开始统计起累计，更新于 <time id="package-downloads-updated">—</time>。</p>
     </div>
   </div>
 

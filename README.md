@@ -88,8 +88,9 @@ python3 -m http.server 8000
 - `/info/<codename>.json`：读取每个套件的 `Packages` 数据，得到包名、版本、架构和描述；
 - `https://debiancn.org/packages-upstream.json`：由每日 GitHub Action 发布的上游当前版本表；
 - `/.theme/packages-upstream.json`：上者不可用时的本地回退。
+- `/info/downloads.json`：由 `custodian download-stats` 生成的 APT 下载量统计；文件不存在时“下载量”列显示“—”。
 
-页面按包名合并数据，显示 `/info/codename.json` 中实际存在的套件的版本（同一套件存在多个版本时会全部列出），以及上游当前版本和“最新”状态。`✔` 表示仓库最高版本不低于上游当前版本，`✘` 表示上游有更新。它还会显示 `-dbgsym`/`-dbg` 调试符号包，可以通过复选框隐藏；筛选框可以按包名、描述或主页过滤。
+页面按包名合并数据，显示 `/info/codename.json` 中实际存在的套件的版本（同一套件存在多个版本时会全部列出），以及上游当前版本、“最新”状态和 APT 下载量。`✔` 表示仓库最高版本不低于上游当前版本，`✘` 表示上游有更新。“下载量”列显示该包从开始统计起的累计完成下载数，鼠标悬停可看成功请求数和统计范围；它只包含源站 nginx 日志中由 APT 客户端完成的下载，不包含浏览器、爬虫、手动下载和镜像站流量。它还会显示 `-dbgsym`/`-dbg` 调试符号包，可以通过复选框隐藏；筛选框可以按包名、描述或主页过滤。
 
 片段内的样式会隐藏包裹层的“文件列表”标题和右侧栏，只保留单栏的软件包列表；`packages.js` 还会把浏览器标题、canonical 和描述改为软件包列表页。独立预览页由 `repo-header.html` + `packages.html` + `repo-footer.html` 拼装。
 

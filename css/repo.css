@@ -386,6 +386,18 @@ a.package-name:hover {
   white-space: nowrap;
 }
 
+.package-downloads-cell,
+.package-downloads-head {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.package-downloads {
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .package-latest {
   display: inline-block;
   font-size: 1rem;

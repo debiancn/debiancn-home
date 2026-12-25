@@ -1,6 +1,6 @@
 /* ==========================================================================
    Debian 中文软件仓库 — packages.js
-   读取 /info/*.json 与上游版本表，渲染软件包列表
+   读取 /info/*.json、/info/downloads.json 与上游版本表，渲染软件包列表
    ========================================================================== */
 (function () {
   'use strict';
@@ -15,6 +15,7 @@
 
   var INFO_BASE = root.getAttribute('data-info-base') || '/info/';
   var UPSTREAM_URL = root.getAttribute('data-upstream') || '/.theme/packages-upstream.json';
+  var DOWNLOADS_URL = root.getAttribute('data-downloads') || INFO_BASE + 'downloads.json';
 
   var table = document.querySelector('.package-table');
   if (!table) return;
@@ -26,6 +27,7 @@
   var countEl = document.getElementById('package-count');
   var updatedEl = document.getElementById('package-updated');
   var upstreamNoteEl = document.getElementById('package-upstream-note');
+  var downloadsUpdatedEl = document.getElementById('package-downloads-updated');
 
   var state = {
     suites: [],
@@ -34,22 +36,33 @@
     upstream: {},
     upstreamDate: null,
     upstreamNote: '',
+    downloads: {},
+    downloadsAvailable: false,
+    downloadsGenerated: null,
+    downloadsFirstDay: null,
+    downloadsLastDay: null,
     rows: []
   };
 
   init();
 
   function init() {
-    Promise.all([loadCodenames(), loadUpstream()])
+    Promise.all([loadCodenames(), loadUpstream(), loadDownloads()])
       .then(function (results) {
         var codenames = results[0];
         var upstream = results[1];
+        var downloads = results[2];
 
         state.suites = orderSuites(codenames);
         state.releaseDates = codenames || {};
         state.upstream = upstream.packages || {};
         state.upstreamDate = upstream.updated || null;
         state.upstreamNote = upstream.note || '';
+        state.downloads = downloads.packages || {};
+        state.downloadsAvailable = downloads.available;
+        state.downloadsGenerated = downloads.generated || null;
+        state.downloadsFirstDay = downloads.firstDay || null;
+        state.downloadsLastDay = downloads.lastDay || null;
 
         return Promise.all(state.suites.map(loadSuite));
       })
@@ -60,6 +73,7 @@
         bindControls();
         applyFilters();
         renderUpstreamDate();
+        renderDownloadsDate();
       })
       .catch(function (error) {
         renderError(error);
@@ -94,6 +108,26 @@
       return fetchJSON(fallback);
     }).catch(function () {
       return { packages: {}, updated: null, note: '' };
+    });
+  }
+
+  function loadDownloads() {
+    return fetchJSON(DOWNLOADS_URL).then(function (data) {
+      return {
+        available: true,
+        packages: data && data.packages ? data.packages : {},
+        generated: data && data.generated ? data.generated : null,
+        firstDay: data && data.first_day ? data.first_day : null,
+        lastDay: data && data.last_day ? data.last_day : null
+      };
+    }).catch(function () {
+      return {
+        available: false,
+        packages: {},
+        generated: null,
+        firstDay: null,
+        lastDay: null
+      };
     });
   }
 
@@ -236,6 +270,13 @@
     latestHead.textContent = '最新';
     row.appendChild(latestHead);
 
+    var downloadsHead = document.createElement('th');
+    downloadsHead.scope = 'col';
+    downloadsHead.className = 'package-downloads-head';
+    downloadsHead.textContent = '下载量';
+    downloadsHead.title = downloadTitle();
+    row.appendChild(downloadsHead);
+
     thead.appendChild(row);
   }
 
@@ -267,6 +308,7 @@
 
       row.appendChild(renderUpstreamCell(pkg, upstreamVersion));
       row.appendChild(renderLatestCell(pkg, upstreamVersion));
+      row.appendChild(renderDownloadsCell(pkg));
 
       fragment.appendChild(row);
       state.rows.push(row);
@@ -410,6 +452,42 @@
     return cell;
   }
 
+  function renderDownloadsCell(pkg) {
+    var cell = document.createElement('td');
+    cell.className = 'package-downloads-cell';
+
+    if (!state.downloadsAvailable) {
+      var missing = document.createElement('span');
+      missing.className = 'package-missing';
+      missing.textContent = '—';
+      cell.appendChild(missing);
+      cell.title = '下载统计暂不可用';
+      cell.setAttribute('aria-label', '下载量：暂无数据');
+      return cell;
+    }
+
+    var stats = state.downloads[pkg.name];
+    var count = stats && typeof stats.downloads === 'number' ? stats.downloads : 0;
+    var label = formatCount(count);
+    var title = 'APT 完成下载 ' + label + ' 次';
+
+    if (stats && typeof stats.requests === 'number') {
+      title += '；成功请求 ' + formatCount(stats.requests) + ' 次';
+    }
+    var range = downloadRange();
+    if (range) title += '；统计范围 ' + range;
+
+    var value = document.createElement('span');
+    value.className = 'package-downloads';
+    value.textContent = label;
+    value.title = title;
+
+    cell.appendChild(value);
+    cell.title = title;
+    cell.setAttribute('aria-label', '下载量：' + label + ' 次');
+    return cell;
+  }
+
   function bindControls() {
     if (filterInput) filterInput.addEventListener('input', applyFilters);
     if (debugToggle) debugToggle.addEventListener('change', applyFilters);
@@ -459,10 +537,33 @@
     }
   }
 
+  function renderDownloadsDate() {
+    if (!downloadsUpdatedEl) return;
+    if (!state.downloadsAvailable || !state.downloadsGenerated) {
+      downloadsUpdatedEl.textContent = '暂无';
+      return;
+    }
+    downloadsUpdatedEl.textContent = formatDate(state.downloadsGenerated);
+    downloadsUpdatedEl.dateTime = state.downloadsGenerated;
+  }
+
+  function downloadTitle() {
+    if (!state.downloadsAvailable) return '下载统计暂不可用';
+    var title = '仅统计源站 APT 客户端完成的软件包下载';
+    var range = downloadRange();
+    if (range) title += '；统计范围 ' + range;
+    return title;
+  }
+
+  function downloadRange() {
+    if (!state.downloadsFirstDay || !state.downloadsLastDay) return '';
+    return state.downloadsFirstDay + ' 至 ' + state.downloadsLastDay;
+  }
+
   function applyPageMetadata() {
     var pageUrl = 'https://repo.debiancn.org/packages.html';
     var pageTitle = '软件包列表 - Debian 中文软件仓库';
-    var description = 'Debian 中文社区软件仓库的软件包列表：查看各发行套件的版本与上游当前版本。';
+    var description = 'Debian 中文社区软件仓库的软件包列表：查看各发行套件的版本、上游当前版本与 APT 下载量。';
 
     document.title = pageTitle;
     setMeta('name', 'description', description);
@@ -488,7 +589,7 @@
     var row = document.createElement('tr');
     var cell = document.createElement('td');
     cell.className = 'package-error';
-    cell.colSpan = (state.suites.length || 2) + 3;
+    cell.colSpan = (state.suites.length || 2) + 4;
     cell.textContent = '读取软件包索引失败，请稍后重试。';
 
     var link = document.createElement('a');
@@ -672,5 +773,9 @@
     var date = new Date(value);
     if (isNaN(date.getTime())) return value;
     return date.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+  }
+
+  function formatCount(value) {
+    return Number(value).toLocaleString('zh-CN');
   }
 })();
