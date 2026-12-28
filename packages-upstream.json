@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "note": "上游版本参考各项目官方发布、Arch Linux 官方仓库与 AUR 等公开渠道，由社区维护并每日更新。",
   "packages": {
     "anydesk": "8.1.1",
@@ -45,6 +45,7 @@
     "lightdm-webkit2-greeter-dbgsym": "2.2.5",
     "lilydict": "1.0.1",
     "lilydict-dbgsym": "1.0.1",
+    "linuxqq": "3.2.36-55723",
     "live777": "0.10.2",
     "liveman": "0.10.2",
     "marktext": "0.24.0",

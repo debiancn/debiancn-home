@@ -59,6 +59,7 @@ AUR_PACKAGES = {
     "haroopad": "haroopad",
     "komorebi": "komorebi",
     "kreogist-mu": "kreogist-mu",
+    "linuxqq": "linuxqq",
     "live777": "live777-bin",
     "liveman": "live777-bin",
     "marktext": "marktext",
@@ -84,6 +85,11 @@ AUR_PACKAGES = {
     "wps-office": "wps-office",
     "wps-office-fonts": "wps-office-fonts",
     "xnview": "xnviewmp",
+}
+
+# Some AUR pkgver strings use a different separator than the Debian package.
+AUR_TRANSFORMS = {
+    "linuxqq": lambda value: value.replace("_", "-"),
 }
 
 # GitHub projects that publish a release whose tag is the upstream version.
@@ -304,6 +310,9 @@ def update(
             candidate = arch_versions.get(ARCH_PACKAGES[name])
         elif name in AUR_PACKAGES:
             candidate = aur_versions.get(AUR_PACKAGES[name])
+            transform = AUR_TRANSFORMS.get(name)
+            if candidate and transform:
+                candidate = transform(candidate)
         elif name in GITHUB_RELEASES:
             candidate = release_versions.get(GITHUB_RELEASES[name])
         elif name in GITHUB_TAGS:
